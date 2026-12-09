@@ -7,33 +7,35 @@ and optionally a USB NFC reader (an ACR122U).
 ## 1. Write the card
 
 In Raspberry Pi Imager, choose **Raspberry Pi OS Lite (64-bit)**: no desktop,
-the screen is the only program on it. In the settings, set a user name and
-password, your Wi-Fi and its country, and turn on SSH.
+the screen is the only program on it. Tested on the Debian 13 (trixie) release
+that Imager writes now. In the settings, set a user name and password, your
+Wi-Fi and its country, and turn on SSH.
 
 ## 2. Tell the Pi about the panel
 
-Before the card goes in the Pi, open its boot partition on your computer.
+The panel tells the Pi its 800x480 picture by itself; only its touch chip has to
+be turned on. Do it before the card goes in the Pi, in the card's boot partition
+on your computer, or later over SSH in `/boot/firmware/` with `sudo nano`.
 
 At the end of `config.txt`, add:
 
 ```
+[all]
 dtparam=spi=on
-hdmi_group=2
-hdmi_mode=87
-hdmi_cvt 800 480 60 6 0 0 0
-hdmi_drive=1
 dtoverlay=ads7846,cs=1,penirq=25,penirq_pull=2,speed=50000,keep_vref_on=0,swapxy=0,pmax=255,xohms=150,xmin=200,xmax=3900,ymin=200,ymax=3900
 ```
 
 `cmdline.txt` is one line. At its end, after a space, add:
 
 ```
-video=HDMI-A-1:800x480M@60 consoleblank=0 vt.global_cursor_default=0
+consoleblank=0 vt.global_cursor_default=0
 ```
 
-The `video=` part sets the panel's mode with the default KMS display driver (the
-`hdmi_` lines only count with the older one); the other two keep the text
-console from blanking the panel or blinking a cursor under the screen.
+They keep the text console from blanking the panel or blinking a cursor under
+the screen. If the picture is not 800x480 (a panel that does not report its
+size), also add `video=HDMI-A-1:800x480M@60` there.
+
+Restart the Pi after the change if it was already running.
 
 ## 3. Install Tiger Touch
 

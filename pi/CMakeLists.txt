@@ -29,7 +29,11 @@ string(REGEX MATCH "\"([^\"]+)\"" _m "${_ver}")
 set(FW_VERSION "${CMAKE_MATCH_1}")
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/PI_RELEASE" PI_RELEASE)
 string(STRIP "${PI_RELEASE}" PI_RELEASE)
-set(TT_VERSION "${FW_VERSION}-pi.${PI_RELEASE}" CACHE STRING "Version shown in Settings and used for updates")
+# FORCE and the configure dependencies: raising PI_RELEASE (or the firmware's
+# version) updates an existing build folder too, not only a fresh one.
+set(TT_VERSION "${FW_VERSION}-pi.${PI_RELEASE}" CACHE STRING "Version shown in Settings and used for updates" FORCE)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/PI_RELEASE" "${TT_ROOT}/firmware/CMakeLists.txt")
 set(TT_UPDATE_REPO "norjms/Tiger-Touch" CACHE STRING "GitHub repository whose pi-v releases the screen offers")
 message(STATUS "Tiger Touch ${TT_VERSION}")
 

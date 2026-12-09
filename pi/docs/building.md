@@ -76,7 +76,9 @@ test for no gain, so there is none.
 
 The package is built on arm64 itself rather than cross-compiled: CI runs on
 GitHub's arm64 runner inside a Debian bookworm container, the base of Raspberry
-Pi OS, so its libraries and their versions are the Pi's own.
+Pi OS 12. Built against those older libraries, the same package installs and
+runs on Raspberry Pi OS 13 (trixie), the one Imager writes now: checked on a
+Pi 3B.
 
 ## Releases
 

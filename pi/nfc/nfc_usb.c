@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "spool_card.h"
 #include "tigertag.h"
 #include "tt_conf.h"
@@ -176,13 +177,28 @@ static bool pcsc_session(void)
         memset(&st[n], 0, sizeof st[n]);
         st[n].szReader = p;
         st[n].dwCurrentState = SCARD_STATE_UNAWARE;
-        ESP_LOGI(TAG, "PC/SC reader: %s", p);
         n++;
     }
-    /* The PnP entry wakes the wait when a reader is plugged in or out. */
+    /* Name the readers once, not every time the list is read again. */
+    static char said[512];
+    size_t names_len = len < sizeof said ? len : sizeof said - 1;
+    if (memcmp(said, names, names_len) || said[names_len])
+    {
+        for (int i = 0; i < n; i++)
+        {
+            ESP_LOGI(TAG, "PC/SC reader: %s", st[i].szReader);
+        }
+        memset(said, 0, sizeof said);
+        memcpy(said, names, names_len);
+    }
+    /* The PnP entry wakes the wait when a reader is plugged in or out. Its
+     * count (the high word) is pcscd's own: pcscd 2.3 on Debian 13 says 2 with
+     * one reader plugged in. So the first answer only tells what the count is,
+     * and the wait then lasts until it changes. */
     memset(&st[n], 0, sizeof st[n]);
     st[n].szReader = "\\\\?PnP?\\Notification";
-    st[n].dwCurrentState = (DWORD)n << 16;
+    st[n].dwCurrentState = SCARD_STATE_UNAWARE;
+    bool pnp_known = false;
     for (;;)
     {
         rv = SCardGetStatusChange(s_ctx, 5000, st, (DWORD)n + 1);
@@ -199,9 +215,15 @@ static bool pcsc_session(void)
             }
             break;
         }
-        if (st[n].dwEventState & SCARD_STATE_CHANGED)
+        DWORD pnp = st[n].dwEventState & ~(DWORD)SCARD_STATE_CHANGED;
+        if (pnp_known && (st[n].dwEventState & SCARD_STATE_CHANGED) && (pnp >> 16) != (st[n].dwCurrentState >> 16))
         {
             break; /* readers added or removed: list them again */
+        }
+        if (!pnp_known && (pnp >> 16))
+        {
+            st[n].dwCurrentState = pnp; /* pcscd's count, to wait for it to change */
+            pnp_known = true;
         }
         bool gone = false;
         for (int i = 0; i < n; i++)
@@ -443,6 +465,7 @@ static void *nfc_thread(void *arg)
     for (;;)
     {
         bool used = false;
+        int64_t began = esp_timer_get_time();
 #ifdef TT_NFC_PCSC
         if (want_pcsc)
         {
@@ -460,6 +483,10 @@ static void *nfc_thread(void *arg)
         if (!used)
         {
             sleep(3);
+        }
+        else if (esp_timer_get_time() - began < 1000 * 1000)
+        {
+            usleep(500 * 1000); /* a session that ends at once must not spin */
         }
     }
     return NULL;
