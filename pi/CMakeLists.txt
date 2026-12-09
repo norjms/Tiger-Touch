@@ -8,9 +8,10 @@
 # Debian bookworm container, the base of Raspberry Pi OS); see pi/docs/building.md.
 #
 # The firmware's own sources (firmware/main) are built unchanged, apart from
-# net/wifi_mgr.c and net/ota.c, which have Linux versions in pi/src. The ESP-IDF
-# and FreeRTOS calls they make land on the stand-ins in pi/compat; the PandaTouch
-# board library is replaced by pi/board.
+# net/wifi_mgr.c and net/ota.c, which have Linux versions in pi/src, and
+# net/tz.c, which pi/src/tz_linux.c builds with the machine's own zone put
+# first. The ESP-IDF and FreeRTOS calls they make land on the stand-ins in
+# pi/compat; the PandaTouch board library is replaced by pi/board.
 cmake_minimum_required(VERSION 3.20)
 project(tiger_touch_linux C)
 
@@ -114,7 +115,7 @@ target_include_directories(cjson PUBLIC "${cjson_SOURCE_DIR}")
 # ---- the program --------------------------------------------------------------
 set(FW_SRCS
     main.c settings.c demo_mode.c i18n.c
-    net/tz.c net/cloud.c net/http_lite.c net/lan_mode.c
+    net/cloud.c net/http_lite.c net/lan_mode.c
     drivers/drivers.c drivers/links.c drivers/k2_client.c drivers/drv_bambu.c
     drivers/drv_prusa.c drivers/drv_anycubic.c drivers/drv_klipper.c
     drivers/drv_octoprint.c drivers/drv_flashforge.c drivers/drv_elegoo.c
@@ -132,7 +133,7 @@ include(CheckSymbolExists)
 set(CMAKE_REQUIRED_DEFINITIONS -D_GNU_SOURCE)
 check_symbol_exists(strlcpy "string.h" HAVE_STRLCPY)
 set(PI_SRCS
-    src/main_linux.c src/tt_conf.c src/run_cmd.c src/wifi_mgr_linux.c src/ota_linux.c
+    src/main_linux.c src/tt_conf.c src/run_cmd.c src/wifi_mgr_linux.c src/ota_linux.c src/tz_linux.c
     board/src/board_linux.c
     nfc/tigertag.c nfc/tigertag_ids.c nfc/nfc_usb.c
     ui/spool_card.c
@@ -206,6 +207,18 @@ target_include_directories(test_tigertag PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/nf
 target_compile_options(test_tigertag PRIVATE -Wall -Wextra)
 target_link_libraries(test_tigertag PRIVATE cjson PkgConfig::OPENSSL)
 add_test(NAME tigertag COMMAND test_tigertag)
+
+# tests: the time zone, the machine's own before the firmware's country rule.
+add_executable(test_tz tests/test_tz.c src/tz_linux.c)
+target_include_directories(test_tz PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/compat/include" "${CMAKE_CURRENT_SOURCE_DIR}/src" "${FW}" "${FW}/net")
+target_compile_definitions(test_tz PRIVATE _GNU_SOURCE)
+target_compile_options(test_tz PRIVATE -Wall -Wextra -Wno-unused-parameter)
+if(NOT HAVE_STRLCPY)
+    target_sources(test_tz PRIVATE compat/src/strl.c)
+    target_compile_options(test_tz PRIVATE -include "${CMAKE_CURRENT_SOURCE_DIR}/compat/include/tt_strl.h")
+endif()
+add_test(NAME tz COMMAND test_tz)
 
 # Only these go in the package (mbed TLS has install rules of its own: cmake --install --component tiger-touch).
 include(GNUInstallDirs)

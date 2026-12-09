@@ -21,7 +21,8 @@ they were written.
   drivers, built for Linux: a Pi 3B or later with a 5-inch 800x480 HDMI panel
   and XPT2046 touch, or a window on a desktop. Wi-Fi through NetworkManager,
   the live view, demo mode, sleep and rotation all work; brightness dims the
-  picture itself, and the battery setting starts off. Installed as a `.deb`
+  picture itself, and the battery setting starts off. The clock keeps the
+  Pi's own time zone. Installed as a `.deb`
   (64-bit Raspberry Pi OS 12 or 13) that runs as its own user under systemd, and updated
   from the screen from `pi-v` releases. Setup in `pi/docs/setup.md`.
 - **Filament chips on the Pi.** A USB NFC reader (built and tested for the
