@@ -1,0 +1,114 @@
+name: pi
+
+# Tiger Touch for Linux (pi/): the desktop build and its tests, and the
+# Raspberry Pi package, on every push like build.yml. A tag pi-vX.Y.Z-pi.N
+# publishes the package as a prerelease, which is what the screen's updater
+# offers (pi/src/ota_linux.c). The v* tags stay the ESP32 firmware's.
+#
+#     echo 2 > pi/PI_RELEASE; git commit -am "Pi release 2.4.0-pi.2: <what>"
+#     git tag pi-v2.4.0-pi.2 && git push origin main pi-v2.4.0-pi.2
+
+on:
+  push:
+    branches: ['**']
+    tags: ['pi-v*']
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build pkg-config \
+            libcurl4-openssl-dev libmosquitto-dev libssl-dev libdrm-dev libsdl2-dev \
+            libpcsclite-dev libnfc-dev
+      - name: Build
+        run: |
+          cmake -S pi -B build -G Ninja
+          cmake --build build
+          cmake --build build --target drivercheck
+      - name: Chip decoder tests
+        run: ctest --test-dir build --output-on-failure
+      - name: HTTP drivers against stand-in printers
+        run: |
+          python3 -I pi/tests/printer_stubs.py > stubs.log 2>&1 &
+          sleep 1
+          build/drivercheck klipper 127.0.0.1:17125 --controls
+          build/drivercheck octoprint 127.0.0.1:17126 --key test-key --controls
+          build/drivercheck prusa 127.0.0.1:17127 --user maker --pass test-pass --controls
+
+  arm64:
+    # The Pi's own architecture, in Debian bookworm (Raspberry Pi OS's base), so
+    # the package links against the libraries the Pi has.
+    runs-on: ubuntu-24.04-arm
+    container: debian:bookworm
+    steps:
+      - name: Packages
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git build-essential cmake \
+            ninja-build pkg-config dpkg-dev file libcurl4-openssl-dev libmosquitto-dev libssl-dev \
+            libdrm-dev libpcsclite-dev libnfc-dev
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S pi -B build -G Ninja -DTT_SDL=OFF -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Chip decoder tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Package
+        run: |
+          mkdir -p out
+          pi/packaging/build-deb.sh build out
+          dpkg-deb --info out/*.deb
+          file build/tiger-touch
+      - name: The tag matches the version
+        if: startsWith(github.ref, 'refs/tags/pi-v')
+        run: |
+          version=$(sed -n 's/^TT_VERSION:STRING=//p' build/CMakeCache.txt)
+          test "pi-v$version" = "$GITHUB_REF_NAME" || {
+            echo "tag $GITHUB_REF_NAME, but the build is $version (firmware PROJECT_VER and pi/PI_RELEASE)"
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiger-touch-pi-${{ github.sha }}
+          path: out/*.deb
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/pi-v')
+    needs: [desktop, arm64]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: pi-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tiger-touch-pi-${{ github.sha }}
+          path: out
+      - name: Publish the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "Tiger Touch for the Raspberry Pi (64-bit Raspberry Pi OS)."
+            echo
+            echo "Install: sudo apt install ./$(basename out/*.deb)"
+            echo "Setup, one step at a time: https://github.com/$REPO/blob/$GITHUB_REF_NAME/pi/docs/setup.md"
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" out/*.deb --repo "$REPO" --prerelease \
+            --title "Tiger Touch for Raspberry Pi ${GITHUB_REF_NAME#pi-v}" --notes-file notes.md

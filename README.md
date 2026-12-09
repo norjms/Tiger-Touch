@@ -431,6 +431,9 @@ docker run --rm -v "$PWD":/project -w /project/firmware espressif/idf:release-v5
 bytes faster, on some hosts). **Never write a merged image at 0x0**: it covers the
 settings area and wipes the saved Wi-Fi and account.
 
+A Linux build for the Raspberry Pi, with a USB NFC reader for filament chips,
+lives in [pi/](pi/README.md).
+
 ## Documentation
 
 | | |
@@ -446,6 +449,7 @@ settings area and wipes the saved Wi-Fi and account.
 | [docs/CONNECTION-BUDGET.md](docs/CONNECTION-BUDGET.md) | How many printers at once, and the measured price of each connection |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | The board as this firmware uses it, and how fast it draws |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What is deliberately not done yet, and why |
+| [pi/README.md](pi/README.md) | Tiger Touch on a Raspberry Pi with a 5-inch HDMI touch panel: [setup](pi/docs/setup.md), [building](pi/docs/building.md) |
 | [CHANGELOG.md](CHANGELOG.md) | Every version |
 | [CLAUDE.md](CLAUDE.md) · [AGENTS.md](AGENTS.md) · [CODEMAP.md](CODEMAP.md) · [llms.txt](llms.txt) | For people and tools working on the code |
 

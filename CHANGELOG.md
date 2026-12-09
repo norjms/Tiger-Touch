@@ -16,6 +16,20 @@ they were written.
 
 ## [Unreleased]
 
+### Added
+- **Tiger Touch on a Raspberry Pi** (`pi/`). The firmware's own screens and
+  drivers, built for Linux: a Pi 3B or later with a 5-inch 800x480 HDMI panel
+  and XPT2046 touch, or a window on a desktop. Wi-Fi through NetworkManager,
+  the live view, demo mode, sleep and rotation all work; brightness dims the
+  picture itself, and the battery setting starts off. Installed as a `.deb`
+  (64-bit Raspberry Pi OS) that runs as its own user under systemd, and updated
+  from the screen from `pi-v` releases. Setup in `pi/docs/setup.md`.
+- **Filament chips on the Pi.** A USB NFC reader (built and tested for the
+  ACR122U through pcscd, libnfc as the fallback) reads TigerTag, TigerTag+ and
+  OpenSpool chips; the screen wakes and shows the spool: brand, material,
+  colours, temperatures, drying, quantity left, and whether a TigerTag+
+  signature is genuine. 14 new texts in the 11 languages.
+
 ### Changed
 - **The French says « tu », like Tiger Studio Manager.** The screen, the
   installer site and the nine brand pages drop « vous » for Studio's own voice:
