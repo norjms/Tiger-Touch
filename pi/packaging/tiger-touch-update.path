@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for an update the Tiger Touch screen asks for
+
+[Path]
+PathExists=/var/lib/tiger-touch/update/request
+Unit=tiger-touch-update.service
+
+[Install]
+WantedBy=multi-user.target

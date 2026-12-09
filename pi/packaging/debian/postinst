@@ -1,0 +1,28 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    if ! getent passwd tiger-touch > /dev/null; then
+        adduser --system --group --home /var/lib/tiger-touch --no-create-home tiger-touch
+    fi
+    # The panel (video, render), the touch screen (input), Wi-Fi (netdev).
+    for g in video render input netdev; do
+        if getent group "$g" > /dev/null; then
+            adduser tiger-touch "$g" > /dev/null
+        fi
+    done
+    # A reader plugged in before the package: take it back from the kernel driver.
+    for m in pn533_usb pn533 nfc; do
+        if [ -d "/sys/module/$m" ]; then
+            modprobe -r "$m" 2> /dev/null || true
+        fi
+    done
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        systemctl enable pcscd.socket > /dev/null 2>&1 || true
+        systemctl restart pcscd.service > /dev/null 2>&1 || true
+        systemctl enable tiger-touch.service tiger-touch-update.path
+        systemctl start tiger-touch-update.path
+        systemctl restart tiger-touch.service
+    fi
+fi
+exit 0

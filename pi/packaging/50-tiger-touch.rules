@@ -1,0 +1,21 @@
+// The screen runs as its own user, outside any login session. It needs
+// NetworkManager to join Wi-Fi from its setup screen, and pcscd to read the
+// NFC reader; polkit lets those two through for that user only.
+polkit.addRule(function (action, subject) {
+    if (subject.user !== "tiger-touch") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var allowed = [
+        "org.freedesktop.NetworkManager.network-control",
+        "org.freedesktop.NetworkManager.settings.modify.system",
+        "org.freedesktop.NetworkManager.settings.modify.own",
+        "org.freedesktop.NetworkManager.wifi.scan",
+        "org.freedesktop.NetworkManager.enable-disable-wifi",
+        "org.debian.pcsc-lite.access_pcsc",
+        "org.debian.pcsc-lite.access_card"
+    ];
+    if (allowed.indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

@@ -1,0 +1,24 @@
+[Unit]
+Description=Tiger Touch printer screen
+Documentation=https://github.com/norjms/Tiger-Touch/tree/main/pi
+After=systemd-user-sessions.service network-online.target pcscd.socket
+Wants=network-online.target
+# The screen is the panel's only picture: no login prompt drawn under it.
+Conflicts=getty@tty1.service
+
+[Service]
+User=tiger-touch
+Group=tiger-touch
+ExecStart=/usr/bin/tiger-touch
+Environment=TT_STATE_DIR=/var/lib/tiger-touch
+StateDirectory=tiger-touch
+StateDirectoryMode=0750
+# The setup page on port 80, and nothing else a root process could do.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -26,7 +26,9 @@ COLUMNS = 11
 LANGS = ["en", "fr", "de", "es", "it", "zh", "pt", "pt-pt", "pl", "ru", "nl"]
 CJK = re.compile(r"[\u3000-\u9fff\uff00-\uffef]")
 CYRILLIC = re.compile(r"[\u0400-\u04ff]")
-SOURCES = os.path.join(ROOT, "firmware", "main")
+# The screen's sources, and the Raspberry Pi port's (pi/), whose own screens draw
+# rows of the same table.
+SOURCES = [os.path.join(ROOT, "firmware", "main"), os.path.join(ROOT, "pi")]
 CONV = re.compile(r"%[-+ 0#]*\d*(?:\.\d+)?[diuxXsc]")
 
 
@@ -70,9 +72,9 @@ def parse(text):
 
 
 def orphans(ids):
-    """Rows no source of firmware/main names (the table and its header aside)."""
+    """Rows no source names (the table and its header aside)."""
     used = set()
-    for dirpath, _dirs, files in os.walk(SOURCES):
+    for dirpath, _dirs, files in (w for top in SOURCES for w in os.walk(top)):
         for f in files:
             if f.endswith((".c", ".h")) and f not in ("i18n_table.h",):
                 used |= set(re.findall(r"\bS_[A-Z0-9_]+\b", open(os.path.join(dirpath, f), encoding="utf-8",
@@ -116,7 +118,7 @@ def main():
                 problems.append("%s: %s has conversions %s, English has %s" % (name, lang, CONV.findall(s), ref))
     unused = orphans(seen)
     for name in unused:
-        print("  warning: %s is used by no source in firmware/main" % name)
+        print("  warning: %s is used by no source in firmware/main or pi" % name)
     if problems:
         print("i18n table (%d rows):" % n)
         for p in problems[:60]:

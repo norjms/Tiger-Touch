@@ -1,0 +1,8 @@
+[Unit]
+Description=Install the Tiger Touch release the screen asked for
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/tiger-touch/tiger-touch-update

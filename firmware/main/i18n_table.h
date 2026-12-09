@@ -496,3 +496,29 @@ X(S_ST_ERROR, "Error", "Erreur", "Fehler", "Error", "Errore", "错误", "Erro", 
   "Fout")
 X(S_ST_IDLE, "Idle", "Repos", "Bereit", "En reposo", "A riposo", "空闲", "Em repouso", "Em repouso",
   "Bezczynna", "Простой", "Inactief")
+X(S_SPOOL_AMOUNT, "Quantity", "Quantité", "Menge", "Cantidad", "Quantità",
+  "数量", "Quantidade", "Quantidade", "Ilość", "Количество", "Hoeveelheid")
+X(S_SPOOL_BED, "Bed", "Plateau", "Druckbett", "Cama", "Piano",
+  "热床", "Mesa", "Mesa", "Stół", "Стол", "Bed")
+X(S_SPOOL_BLANK, "Blank chip: nothing is written on it yet.", "Puce vierge : rien n'y est encore écrit.", "Leerer Chip: Es ist noch nichts darauf geschrieben.", "Chip vacío: todavía no tiene nada escrito.", "Chip vuoto: non contiene ancora nulla.",
+  "空白芯片：尚未写入任何内容。", "Chip vazio: nada foi gravado nele ainda.", "Chip vazio: ainda nada foi gravado nele.", "Pusty chip: nic jeszcze na nim nie zapisano.", "Пустой чип: на нём ещё ничего не записано.", "Lege chip: er staat nog niets op.")
+X(S_SPOOL_CERTIFIED, "Certified by the brand", "Certifié par la marque", "Von der Marke zertifiziert", "Certificado por la marca", "Certificato dal marchio",
+  "品牌认证", "Certificado pela marca", "Certificado pela marca", "Certyfikowane przez markę", "Сертифицировано брендом", "Gecertificeerd door het merk")
+X(S_SPOOL_CHIP_OF, "Chip %d of %d", "Puce %d sur %d", "Chip %d von %d", "Chip %d de %d", "Chip %d di %d",
+  "芯片 %d / %d", "Chip %d de %d", "Chip %d de %d", "Chip %d z %d", "Чип %d из %d", "Chip %d van %d")
+X(S_SPOOL_DRYING, "Drying", "Séchage", "Trocknung", "Secado", "Essiccazione",
+  "烘干", "Secagem", "Secagem", "Suszenie", "Сушка", "Drogen")
+X(S_SPOOL_LEFT, "%d %s left", "%d %s restants", "%d %s übrig", "%d %s restantes", "%d %s rimanenti",
+  "剩余 %d %s", "%d %s restantes", "%d %s restantes", "pozostało %d %s", "осталось %d %s", "nog %d %s")
+X(S_SPOOL_NOZZLE, "Nozzle", "Buse", "Düse", "Boquilla", "Ugello",
+  "喷嘴", "Bico", "Bocal", "Dysza", "Сопло", "Nozzle")
+X(S_SPOOL_SIG_BAD, "Signature does not match: a copied or altered chip", "Signature non valide : puce copiée ou modifiée", "Signatur ungültig: kopierter oder veränderter Chip", "Firma no válida: chip copiado o alterado", "Firma non valida: chip copiato o alterato",
+  "签名无效：芯片被复制或修改", "Assinatura inválida: chip copiado ou alterado", "Assinatura inválida: chip copiado ou alterado", "Nieprawidłowy podpis: chip skopiowany lub zmieniony", "Подпись неверна: чип скопирован или изменён", "Handtekening ongeldig: chip gekopieerd of gewijzigd")
+X(S_SPOOL_TAP_CLOSE, "Tap to close", "Touchez pour fermer", "Tippen zum Schließen", "Toca para cerrar", "Tocca per chiudere",
+  "轻触关闭", "Toque para fechar", "Toque para fechar", "Dotknij, aby zamknąć", "Коснитесь, чтобы закрыть", "Tik om te sluiten")
+X(S_SPOOL_UNKNOWN, "This chip holds no filament data that Tiger Touch can read.", "Cette puce ne contient aucune donnée de filament lisible par Tiger Touch.", "Dieser Chip enthält keine Filamentdaten, die Tiger Touch lesen kann.", "Este chip no contiene datos de filamento que Tiger Touch pueda leer.", "Questo chip non contiene dati di filamento leggibili da Tiger Touch.",
+  "此芯片没有 Tiger Touch 可读取的耗材数据。", "Este chip não tem dados de filamento que o Tiger Touch consiga ler.", "Este chip não tem dados de filamento que o Tiger Touch consiga ler.", "Ten chip nie zawiera danych filamentu, które Tiger Touch potrafi odczytać.", "На этом чипе нет данных о филаменте, которые Tiger Touch может прочитать.", "Deze chip bevat geen filamentgegevens die Tiger Touch kan lezen.")
+X(S_SPOOL_UNNAMED, "Unknown filament", "Filament inconnu", "Unbekanntes Filament", "Filamento desconocido", "Filamento sconosciuto",
+  "未知耗材", "Filamento desconhecido", "Filamento desconhecido", "Nieznany filament", "Неизвестный филамент", "Onbekend filament")
+X(S_SPOOL_WORK_TEMP, "Working temp.", "Temp. d'usage", "Arbeitstemp.", "Temp. de uso", "Temp. d'uso",
+  "使用温度", "Temp. de uso", "Temp. de uso", "Temp. pracy", "Рабочая темп.", "Werktemp.")

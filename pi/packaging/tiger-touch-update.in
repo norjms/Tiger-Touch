@@ -1,0 +1,72 @@
+#!/bin/sh
+# Installs the Tiger Touch release the screen asked for. Run as root by
+# tiger-touch-update.service when /var/lib/tiger-touch/update/request appears.
+#
+# The request comes from the screen's own user, so it is only ever a version
+# number: this script fetches that release itself from @TT_UPDATE_REPO@, checks
+# the package against the SHA-256 GitHub publishes for it, refuses anything not
+# newer than what is installed, and installs it. Progress goes to "status".
+set -u
+REPO="@TT_UPDATE_REPO@"
+DIR=/var/lib/tiger-touch/update
+REQ="$DIR/request"
+
+# Written through a new file and a rename, so that a link left in the folder
+# can never point the write somewhere else.
+status() {
+    t=$(mktemp "$DIR/.status.XXXXXX") || return 0
+    printf '%s\n' "$1" > "$t"
+    chmod 0644 "$t"
+    mv -f "$t" "$DIR/status"
+}
+
+fail() {
+    echo "tiger-touch-update: $1" >&2
+    status "failed $1"
+    exit 0
+}
+
+[ -d "$DIR" ] && [ ! -L "$DIR" ] || exit 0
+[ -f "$REQ" ] && [ ! -L "$REQ" ] || { rm -f "$REQ"; exit 0; }
+ver=$(head -c 40 "$REQ" | head -n 1 | tr -d ' \r\n')
+rm -f "$REQ"
+printf '%s' "$ver" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+-pi\.[0-9]+' || fail "not a version: $ver"
+cur=$(dpkg-query -W -f '${Version}' tiger-touch 2>/dev/null || echo 0)
+dpkg --compare-versions "$ver" gt "$cur" || fail "$ver is not newer than $cur"
+arch=$(dpkg --print-architecture)
+name="tiger-touch_${ver}_${arch}.deb"
+
+status "progress 5"
+work=$(mktemp -d) || fail "no temporary folder"
+trap 'rm -rf "$work"' EXIT
+curl -fsSL --max-time 60 -H 'Accept: application/vnd.github+json' \
+    "https://api.github.com/repos/$REPO/releases/tags/pi-v$ver" -o "$work/release.json" ||
+    fail "release pi-v$ver not found"
+python3 -I - "$work/release.json" "$name" > "$work/asset" <<'PY' || fail "$name is not in release pi-v$ver"
+import json, sys
+release = json.load(open(sys.argv[1]))
+for a in release.get("assets", []):
+    digest = a.get("digest") or ""
+    if a.get("name") == sys.argv[2] and digest.startswith("sha256:"):
+        print(a["browser_download_url"])
+        print(digest[len("sha256:"):])
+        sys.exit(0)
+sys.exit(1)
+PY
+url=$(sed -n 1p "$work/asset")
+sum=$(sed -n 2p "$work/asset")
+case "$url" in
+"https://github.com/$REPO/releases/download/pi-v$ver/$name") ;;
+*) fail "unexpected download address" ;;
+esac
+
+status "progress 20"
+curl -fsSL --max-time 600 "$url" -o "$work/$name" || fail "download failed"
+status "progress 70"
+echo "$sum  $work/$name" | sha256sum -c --status || fail "checksum does not match"
+status "progress 80"
+# apt-get installs anything new the package depends on; the package restarts
+# the screen when it is done.
+DEBIAN_FRONTEND=noninteractive apt-get install -y "$work/$name" > "$work/apt.log" 2>&1 ||
+    { cat "$work/apt.log" >&2; fail "install failed"; }
+status "done"

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ] && [ "$1" = remove ]; then
+    systemctl stop tiger-touch.service tiger-touch-update.path || true
+    systemctl disable tiger-touch.service tiger-touch-update.path || true
+fi
+exit 0
