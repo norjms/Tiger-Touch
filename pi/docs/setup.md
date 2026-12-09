@@ -58,6 +58,11 @@ at every boot. It brings pcscd and the CCID driver for the NFC reader with it.
 
 ## 4. Check the touch
 
+If the picture is upside down, which depends on how the panel sits in its case,
+turn it on the screen itself: **Settings**, **Screen**, **Orientation**, **180°**.
+The touch turns with the picture and the choice is kept, so nothing else needs
+changing.
+
 Touch the corners of the screen. If the touch lands beside your finger, or one
 axis is reversed, set the range in `/etc/tiger-touch/tiger-touch.conf`
 (`touch_min_x`, `touch_max_x`, `touch_min_y`, `touch_max_y`; a max below its
